@@ -1,0 +1,11 @@
+class_name,raw,webp_detected,avif_or_other,converted_to_jpeg,corrupt_removed,exact_dup_within,exact_dup_cross,near_dup_within,near_dup_cross,final_clean
+fried_noodles,1000,4,0,4,0,71,0,18,0,911
+fried_rice,1000,0,0,0,0,0,0,1,0,999
+kaya_toast,1000,5,0,5,0,0,0,6,0,994
+laksa,1000,14,0,14,0,0,0,0,0,1000
+mixed_rice,1000,7,0,7,0,0,0,0,0,1000
+nasi_lemak,1000,6,1,6,1,1,7,3,2,986
+popiah,1000,3,0,3,0,7,0,8,0,985
+roti_canai,1000,17,0,17,0,0,2,0,0,998
+satay,1000,17,0,17,0,0,0,1,0,999
+TOTAL,9000,73,1,73,1,79,9,37,2,8872

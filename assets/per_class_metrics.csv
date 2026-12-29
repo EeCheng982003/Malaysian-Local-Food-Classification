@@ -1,0 +1,37 @@
+slug,Model,class_name,precision,recall,f1_score,support
+mlp,MLP Baseline,fried_noodles,0.3115,0.4161,0.3563,137
+mlp,MLP Baseline,fried_rice,0.3411,0.2933,0.3154,150
+mlp,MLP Baseline,kaya_toast,0.2917,0.1879,0.2286,149
+mlp,MLP Baseline,laksa,0.3446,0.34,0.3423,150
+mlp,MLP Baseline,mixed_rice,0.2727,0.36,0.3103,150
+mlp,MLP Baseline,nasi_lemak,0.3565,0.5541,0.4339,148
+mlp,MLP Baseline,popiah,0.3302,0.2365,0.2756,148
+mlp,MLP Baseline,roti_canai,0.3723,0.2349,0.2881,149
+mlp,MLP Baseline,satay,0.4558,0.4467,0.4512,150
+customcnn,CustomCNN,fried_noodles,0.7681,0.7737,0.7709,137
+customcnn,CustomCNN,fried_rice,0.8865,0.8333,0.8591,150
+customcnn,CustomCNN,kaya_toast,0.7278,0.7718,0.7492,149
+customcnn,CustomCNN,laksa,0.7439,0.8133,0.7771,150
+customcnn,CustomCNN,mixed_rice,0.708,0.6467,0.676,150
+customcnn,CustomCNN,nasi_lemak,0.7866,0.8716,0.8269,148
+customcnn,CustomCNN,popiah,0.65,0.4392,0.5242,148
+customcnn,CustomCNN,roti_canai,0.8012,0.8658,0.8323,149
+customcnn,CustomCNN,satay,0.7679,0.86,0.8113,150
+resnet50,ResNet-50,fried_noodles,0.8686,0.8686,0.8686,137
+resnet50,ResNet-50,fried_rice,0.9635,0.88,0.9199,150
+resnet50,ResNet-50,kaya_toast,0.9301,0.8926,0.911,149
+resnet50,ResNet-50,laksa,0.8968,0.9267,0.9115,150
+resnet50,ResNet-50,mixed_rice,0.8182,0.84,0.8289,150
+resnet50,ResNet-50,nasi_lemak,0.8828,0.8649,0.8737,148
+resnet50,ResNet-50,popiah,0.8571,0.8919,0.8742,148
+resnet50,ResNet-50,roti_canai,0.9161,0.953,0.9342,149
+resnet50,ResNet-50,satay,0.9536,0.96,0.9568,150
+vit_small,ViT-Small,fried_noodles,0.9286,0.9489,0.9386,137
+vit_small,ViT-Small,fried_rice,0.9793,0.9467,0.9627,150
+vit_small,ViT-Small,kaya_toast,0.9539,0.9732,0.9635,149
+vit_small,ViT-Small,laksa,0.9177,0.9667,0.9416,150
+vit_small,ViT-Small,mixed_rice,0.8844,0.8667,0.8754,150
+vit_small,ViT-Small,nasi_lemak,0.9388,0.9324,0.9356,148
+vit_small,ViT-Small,popiah,0.95,0.8986,0.9236,148
+vit_small,ViT-Small,roti_canai,0.9726,0.953,0.9627,149
+vit_small,ViT-Small,satay,0.9423,0.98,0.9608,150

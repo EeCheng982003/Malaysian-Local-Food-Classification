@@ -1,0 +1,5 @@
+slug,Model,Family,Input,Best Epoch,Epochs Run,Train Time (s),Val Macro-F1,Val Acc,Test Accuracy,Macro Precision,Macro Recall,Macro F1,Weighted F1,Total Params,Trainable Params,Weights Size (MB),Checkpoint (MB),GPU Latency (ms),CPU Latency (ms)
+vit_small,ViT-Small,Vision Transformer,224x224,11,,,0.9377,0.9376,0.9406,0.9408,0.9407,0.9405,0.9405,21669129,7102089,82.72,82.72,5.61,111.32
+resnet50,ResNet-50,CNN (Pretrained),224x224,12,19.0,1963.7,0.9033,0.9031,0.8978,0.8985,0.8975,0.8976,0.898,24034889,15491593,91.99,91.99,6.54,118.8
+customcnn,CustomCNN,CNN (Ablation),224x224,30,30.0,3061.2,0.7762,0.7799,0.7641,0.76,0.7639,0.7585,0.7586,1704201,1704201,6.52,6.52,1.37,48.58
+mlp,MLP Baseline,Feedforward NN,64x64,13,20.0,1557.4,0.3432,0.3494,0.3403,0.3418,0.341,0.3335,0.3333,6427145,6427145,24.53,24.53,0.26,1.52

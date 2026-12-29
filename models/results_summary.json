@@ -1,0 +1,208 @@
+{
+  "project": "Malaysian Local Food Classification (9 Classes)",
+  "dataset_source": "https://www.kaggle.com/datasets/karkengchan/malaysia-food-11",
+  "excluded_classes": [
+    "hamburger",
+    "fish_and_chips"
+  ],
+  "classes": [
+    "fried_noodles",
+    "fried_rice",
+    "kaya_toast",
+    "laksa",
+    "mixed_rice",
+    "nasi_lemak",
+    "popiah",
+    "roti_canai",
+    "satay"
+  ],
+  "num_classes": 9,
+  "cleaning_totals": {
+    "class_name": "TOTAL",
+    "raw": 9000,
+    "webp_detected": 73,
+    "avif_or_other": 1,
+    "converted_to_jpeg": 73,
+    "corrupt_removed": 1,
+    "exact_dup_within": 79,
+    "exact_dup_cross": 9,
+    "near_dup_within": 37,
+    "near_dup_cross": 2,
+    "final_clean": 8872
+  },
+  "split_sizes": {
+    "train": 6210,
+    "val": 1331,
+    "test": 1331,
+    "total": 8872
+  },
+  "recommended_winner": {
+    "slug": "vit_small",
+    "Model": "ViT-Small",
+    "Family": "Vision Transformer",
+    "Input": "224x224",
+    "Best Epoch": 11,
+    "Epochs Run": null,
+    "Train Time (s)": null,
+    "Val Macro-F1": 0.9377,
+    "Val Acc": 0.9376,
+    "Test Accuracy": 0.9406,
+    "Macro Precision": 0.9408,
+    "Macro Recall": 0.9407,
+    "Macro F1": 0.9405,
+    "Weighted F1": 0.9405,
+    "Total Params": 21669129,
+    "Trainable Params": 7102089,
+    "Weights Size (MB)": 82.72,
+    "Checkpoint (MB)": 82.72,
+    "GPU Latency (ms)": 5.61,
+    "CPU Latency (ms)": 111.32
+  },
+  "all_models": [
+    {
+      "slug": "mlp",
+      "Model": "MLP Baseline",
+      "Family": "Feedforward NN",
+      "Input": "64x64",
+      "Best Epoch": 13,
+      "Epochs Run": 20,
+      "Train Time (s)": 1557.4,
+      "Val Macro-F1": 0.3432,
+      "Val Acc": 0.3494,
+      "Test Accuracy": 0.3403,
+      "Macro Precision": 0.3418,
+      "Macro Recall": 0.341,
+      "Macro F1": 0.3335,
+      "Weighted F1": 0.3333,
+      "Total Params": 6427145,
+      "Trainable Params": 6427145,
+      "Weights Size (MB)": 24.53,
+      "Checkpoint (MB)": 24.53,
+      "GPU Latency (ms)": 0.26,
+      "CPU Latency (ms)": 1.52
+    },
+    {
+      "slug": "customcnn",
+      "Model": "CustomCNN",
+      "Family": "CNN (Ablation)",
+      "Input": "224x224",
+      "Best Epoch": 30,
+      "Epochs Run": 30,
+      "Train Time (s)": 3061.2,
+      "Val Macro-F1": 0.7762,
+      "Val Acc": 0.7799,
+      "Test Accuracy": 0.7641,
+      "Macro Precision": 0.76,
+      "Macro Recall": 0.7639,
+      "Macro F1": 0.7585,
+      "Weighted F1": 0.7586,
+      "Total Params": 1704201,
+      "Trainable Params": 1704201,
+      "Weights Size (MB)": 6.52,
+      "Checkpoint (MB)": 6.52,
+      "GPU Latency (ms)": 1.37,
+      "CPU Latency (ms)": 48.58
+    },
+    {
+      "slug": "resnet50",
+      "Model": "ResNet-50",
+      "Family": "CNN (Pretrained)",
+      "Input": "224x224",
+      "Best Epoch": 12,
+      "Epochs Run": 19,
+      "Train Time (s)": 1963.7,
+      "Val Macro-F1": 0.9033,
+      "Val Acc": 0.9031,
+      "Test Accuracy": 0.8978,
+      "Macro Precision": 0.8985,
+      "Macro Recall": 0.8975,
+      "Macro F1": 0.8976,
+      "Weighted F1": 0.898,
+      "Total Params": 24034889,
+      "Trainable Params": 15491593,
+      "Weights Size (MB)": 91.99,
+      "Checkpoint (MB)": 91.99,
+      "GPU Latency (ms)": 6.54,
+      "CPU Latency (ms)": 118.8
+    },
+    {
+      "slug": "vit_small",
+      "Model": "ViT-Small",
+      "Family": "Vision Transformer",
+      "Input": "224x224",
+      "Best Epoch": 11,
+      "Epochs Run": null,
+      "Train Time (s)": null,
+      "Val Macro-F1": 0.9377,
+      "Val Acc": 0.9376,
+      "Test Accuracy": 0.9406,
+      "Macro Precision": 0.9408,
+      "Macro Recall": 0.9407,
+      "Macro F1": 0.9405,
+      "Weighted F1": 0.9405,
+      "Total Params": 21669129,
+      "Trainable Params": 7102089,
+      "Weights Size (MB)": 82.72,
+      "Checkpoint (MB)": 82.72,
+      "GPU Latency (ms)": 5.61,
+      "CPU Latency (ms)": 111.32
+    }
+  ],
+  "normalization": {
+    "mlp": {
+      "img_size": 64,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "customcnn": {
+      "img_size": 224,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "resnet50": {
+      "img_size": 224,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "vit_small": {
+      "img_size": 224,
+      "mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "std": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "notes": {
+    "vit_small_history": "ViT-Small saved its best checkpoint at epoch 11; the Colab session disconnected before history_vit_small.csv was written at the end of the loop."
+  }
+}

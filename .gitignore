@@ -1,0 +1,23 @@
+# Raw dataset archives (exceed GitHub 100 MB limit; use KaggleHub instead)
+*.zip
+data/
+raw/
+clean/
+
+# Non-winning checkpoints (keep only the winning model in models/)
+checkpoints/
+weights_*.pth
+
+# Python / Jupyter / OS clutter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Secrets / credentials
+.streamlit/secrets.toml
+kaggle.json
+.env
