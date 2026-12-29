@@ -2,7 +2,8 @@
 
 Interactive deep learning image classification dashboard and end-to-end training pipeline comparing **Feedforward Neural Network (MLP)**, **Convolutional Neural Networks (CustomCNN & ResNet-50)**, and **Vision Transformer (ViT-Small)** on Malaysian local cuisine.
 
-- **Live Dashboard URL:** `https://<your-app-name>.streamlit.app` *(update after deploying on Streamlit Community Cloud)*
+- **Live Dashboard:** [Open Streamlit Dashboard](https://malaysian-local-food-classification-kczw9n6xnphjwa4qu53dpi.streamlit.app/) (`https://malaysian-local-food-classification-kczw9n6xnphjwa4qu53dpi.streamlit.app/`)
+- **GitHub Repository:** [EeCheng982003/Malaysian-Local-Food-Classification](https://github.com/EeCheng982003/Malaysian-Local-Food-Classification)
 - **Dataset:** [Malaysia Food 11 (Kaggle — `karkengchan/malaysia-food-11`)](https://www.kaggle.com/datasets/karkengchan/malaysia-food-11)
 
 ---
@@ -91,7 +92,7 @@ All 4 architectures are implemented in [`src/models.py`](src/models.py) and trai
 The raw dataset (~1.5 GB) is **not committed to Git** (exceeds GitHub's 100 MB per-file limit).
 
 1. **Direct Kaggle page:** https://www.kaggle.com/datasets/karkengchan/malaysia-food-11
-2. **Automatic download in Colab (used by both notebooks):**
+2. **Automatic download in Colab (used by `notebooks/train_malaysia_food_9.ipynb`):**
    ```python
    import kagglehub
    path = kagglehub.dataset_download("karkengchan/malaysia-food-11")
@@ -103,15 +104,15 @@ The raw dataset (~1.5 GB) is **not committed to Git** (exceeds GitHub's 100 MB p
 ## 5. Trained Model Files
 
 - **Included directly in this repository:** `models/best_vit_small.pth` (82.7 MB — deployed model in the live dashboard).
-- **Other checkpoints (`best_mlp.pth`, `best_customcnn.pth`, `best_resnet50.pth`):** Reproduce by running `notebooks/train_malaysia_food_9.ipynb` on Google Colab T4 GPU *(or add your Google Drive share link here)*.
+- **Other checkpoints (`best_mlp.pth`, `best_customcnn.pth`, `best_resnet50.pth`):** Reproduce by running [`notebooks/train_malaysia_food_9.ipynb`](notebooks/train_malaysia_food_9.ipynb) on Google Colab T4 GPU.
 
 ---
 
 ## 6. How to Run Locally
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo-name>.git
-cd <your-repo-name>
+git clone https://github.com/EeCheng982003/Malaysian-Local-Food-Classification.git
+cd Malaysian-Local-Food-Classification
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -129,12 +130,14 @@ Open `http://localhost:8501` in your browser.
 
 ---
 
-## 8. Deploying to Streamlit Community Cloud
+## 8. Deployment
 
-1. Push this folder to a **public GitHub repository**.
-2. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
-3. Click **New app** → select your repository, branch `main`, and main file path `app.py`.
-4. Click **Deploy!** Streamlit Community Cloud installs `requirements.txt` (CPU-only PyTorch wheels for fast, lean startup) and loads `models/best_vit_small.pth` directly from the repo.
+This dashboard is deployed on **Streamlit Community Cloud** from the `main` branch (`app.py`):
+
+- **Live URL:** https://malaysian-local-food-classification-kczw9n6xnphjwa4qu53dpi.streamlit.app/
+- **Dependencies:** `requirements.txt` installs CPU-only PyTorch wheels for fast startup and low memory usage, loading `models/best_vit_small.pth` directly from this repository.
+
+To deploy your own fork: sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub → **New app** → select this repository, branch `main`, main file `app.py` → **Deploy**.
 
 ---
 
