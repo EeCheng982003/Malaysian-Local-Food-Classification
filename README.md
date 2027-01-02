@@ -135,6 +135,7 @@ Open `http://localhost:8501` in your browser.
 This dashboard is deployed on **Streamlit Community Cloud** from the `main` branch (`app.py`):
 
 - **Live URL:** https://malaysian-local-food-classification-kczw9n6xnphjwa4qu53dpi.streamlit.app/
+- **Hibernation Note:** On Streamlit Community Cloud's free tier, inactive apps sleep after ~12 hours. Any visitor can click **"Yes, get this app back up!"** (no login required) and wait ~30–60 seconds for the dashboard to wake automatically.
 - **Dependencies:** `requirements.txt` installs CPU-only PyTorch wheels for fast startup and low memory usage, loading `models/best_vit_small.pth` directly from this repository.
 
 To deploy your own fork: sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub → **New app** → select this repository, branch `main`, main file `app.py` → **Deploy**.
@@ -146,5 +147,6 @@ To deploy your own fork: sign in at [share.streamlit.io](https://share.streamlit
 - **Upload Image**, **Camera Input**, and **9 Built-in Sample Dishes** for instant testing
 - Real-time **Top-1 Predicted Dish**, **Confidence Score (%)**, and **Inference Time (ms)**
 - **Top-3 Confidence Score Bar Chart** + expandable full 9-class probability table
-- Low-confidence warning (`< 50%`) for out-of-distribution photos
+- **Invalid-file & corrupted-image handling:** Catches unreadable/renamed files (`UnidentifiedImageError`, `OSError`, `ValueError`), tiny images (`<32×32 px`), extreme aspect ratios (`>5:1`), and blank/solid-color images
+- **Irrelevant / out-of-distribution image gate:** Screens inputs via Top-1 confidence, Top-1/Top-2 margin, and normalized entropy (rejects uncertain/ambiguous photos with a clear error message; shows a warning on borderline predictions)
 - **Model Info & Benchmark** tab with cleaning stats, EDA plots, training curves, and model comparison tables
