@@ -10,15 +10,17 @@ Features:
 from __future__ import annotations
 
 import json
+import math
 import time
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import streamlit as st
 import torch
 import torchvision.transforms as transforms
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from src.models import build_model, count_parameters
 
@@ -115,12 +117,50 @@ def load_inference_bundle(slug: str, ckpt_path_str: str, class_meta: dict):
     return model, transform, info
 
 
+def load_and_validate_image(source) -> tuple[Image.Image | None, str | None]:
+    """Safely open, decode, and run basic sanity checks on an uploaded/captured image."""
+    try:
+        if hasattr(source, "seek"):
+            source.seek(0)
+        with Image.open(source) as im:
+            im.load()
+            rgb = ImageOps.exif_transpose(im).convert("RGB")
+    except (UnidentifiedImageError, OSError, ValueError):
+        return None, (
+            "Invalid or corrupted file. Please upload a real, readable image "
+            "(JPG, JPEG, PNG, or WEBP)."
+        )
+
+    width, height = rgb.size
+    if width < 32 or height < 32:
+        return None, (
+            f"Image resolution is too small ({width}×{height} px). "
+            "Please upload a clearer photo (at least 32×32 px)."
+        )
+
+    aspect_ratio = max(width / height, height / width)
+    if aspect_ratio > 5.0:
+        return None, (
+            f"Unusual image aspect ratio ({width}×{height} px). "
+            "Please upload a standard photo of a single dish rather than a banner or thin strip."
+        )
+
+    pixel_std = float(np.asarray(rgb, dtype=np.float32).std())
+    if pixel_std < 5.0:
+        return None, (
+            "The uploaded image appears blank or solid-colored. "
+            "Please upload a valid photograph of a Malaysian dish."
+        )
+
+    return rgb, None
+
+
 def predict_image(
     pil_image: Image.Image,
     model: torch.nn.Module,
     transform: transforms.Compose,
     classes: list[str],
-) -> tuple[pd.DataFrame, float, float]:
+) -> tuple[pd.DataFrame, float, float, float]:
     rgb = ImageOps.exif_transpose(pil_image).convert("RGB")
     t_total_start = time.perf_counter()
     tensor = transform(rgb).unsqueeze(0)
@@ -128,9 +168,17 @@ def predict_image(
     t_infer_start = time.perf_counter()
     with torch.no_grad():
         logits = model(tensor)
-        probs = torch.softmax(logits, dim=1).squeeze(0).cpu().numpy()
+        probs = torch.softmax(logits, dim=1).squeeze(0).cpu().numpy().astype(np.float64)
     infer_ms = (time.perf_counter() - t_infer_start) * 1000.0
     total_ms = (time.perf_counter() - t_total_start) * 1000.0
+
+    if probs.ndim != 1 or len(probs) != len(classes):
+        raise ValueError("Unexpected model output shape.")
+    if not np.all(np.isfinite(probs)) or not np.isclose(probs.sum(), 1.0, atol=1e-3):
+        raise ValueError("Model returned invalid probability values.")
+
+    clipped = np.clip(probs, 1e-12, 1.0)
+    norm_entropy = float(-np.sum(clipped * np.log(clipped)) / math.log(len(classes)))
 
     results = pd.DataFrame({
         "Class": classes,
@@ -138,7 +186,32 @@ def predict_image(
         "Confidence": [float(p) for p in probs],
         "Confidence (%)": [float(p) * 100.0 for p in probs],
     }).sort_values("Confidence", ascending=False).reset_index(drop=True)
-    return results, infer_ms, total_ms
+    return results, infer_ms, total_ms, norm_entropy
+
+
+def assess_prediction_relevance(preds_df: pd.DataFrame, norm_entropy: float) -> tuple[str, str]:
+    """Return ('ok' | 'warn' | 'reject', message) using MSP, entropy, and Top-1/Top-2 margin."""
+    top1_conf = float(preds_df.iloc[0]["Confidence (%)"])
+    top2_conf = float(preds_df.iloc[1]["Confidence (%)"]) if len(preds_df) > 1 else 0.0
+    margin = top1_conf - top2_conf
+
+    if top1_conf < 60.0 or norm_entropy > 0.65 or (top1_conf < 75.0 and margin < 15.0):
+        return (
+            "reject",
+            "Irrelevant or unrecognized image: this photo does not match any of the 9 supported "
+            "Malaysian local food dishes with sufficient certainty "
+            f"(Top-1: {top1_conf:.1f}%, Top-1/Top-2 gap: {margin:.1f}%, uncertainty score: {norm_entropy:.2f}). "
+            "Please upload a clear, close-up photo of one supported dish.",
+        )
+
+    if top1_conf < 75.0 or norm_entropy > 0.45:
+        return (
+            "warn",
+            f"Moderate confidence ({top1_conf:.1f}%): double-check this prediction visually. "
+            "Images with multiple dishes, heavy filters, or non-supported foods may lower reliability.",
+        )
+
+    return "ok", ""
 
 
 def render_top3_chart(top3_df: pd.DataFrame):
@@ -224,10 +297,17 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-class_meta, summary = load_metadata()
-classes = class_meta["classes"]
-model_slug, ckpt_path = resolve_checkpoint(class_meta, summary)
-model, transform, model_info = load_inference_bundle(model_slug, str(ckpt_path), class_meta)
+try:
+    if not CLASS_NAMES_PATH.is_file():
+        raise FileNotFoundError(f"Missing `{CLASS_NAMES_PATH.name}` in `models/`.")
+    class_meta, summary = load_metadata()
+    classes = class_meta["classes"]
+    model_slug, ckpt_path = resolve_checkpoint(class_meta, summary)
+    model, transform, model_info = load_inference_bundle(model_slug, str(ckpt_path), class_meta)
+except Exception as exc:
+    st.error("Unable to load the trained model or class metadata.")
+    st.exception(exc)
+    st.stop()
 
 # ------------------------------------------------------------------------------
 # Sidebar — Model Information Panel
@@ -260,7 +340,8 @@ with st.sidebar:
     )
     st.caption(
         "⚠️ Disclaimer: Educational prototype for AI Assignment 2. Single-dish images "
-        "produce the most reliable predictions."
+        "produce the most reliable predictions. Inputs outside the 9 classes are screened "
+        "using confidence, Top-1/Top-2 margin, and prediction entropy thresholds."
     )
 
 # ------------------------------------------------------------------------------
@@ -285,6 +366,7 @@ with tab_classify:
     col_input, col_output = st.columns([1.05, 1.0], gap="large")
 
     selected_image: Image.Image | None = None
+    image_error: str | None = None
     image_source_label: str = ""
 
     with col_input:
@@ -303,13 +385,13 @@ with tab_classify:
                 help="Supports JPG, JPEG, PNG, and WEBP images.",
             )
             if uploaded is not None:
-                selected_image = Image.open(uploaded)
+                selected_image, image_error = load_and_validate_image(uploaded)
                 image_source_label = f"Uploaded: {uploaded.name}"
 
         elif input_mode == "Camera Input":
             cam_photo = st.camera_input("Take a photo of a dish")
             if cam_photo is not None:
-                selected_image = Image.open(cam_photo)
+                selected_image, image_error = load_and_validate_image(cam_photo)
                 image_source_label = "Camera capture"
 
         else:
@@ -334,53 +416,78 @@ with tab_classify:
             chosen_cls = st.session_state["sample_choice"]
             chosen_path = SAMPLES_DIR / f"{chosen_cls}.jpg"
             if chosen_path.exists():
-                selected_image = Image.open(chosen_path)
+                selected_image, image_error = load_and_validate_image(chosen_path)
                 image_source_label = f"Built-in sample: {format_dish(chosen_cls)}"
 
-        if selected_image is not None and input_mode != "Sample Dishes (9)":
-            st.image(ImageOps.exif_transpose(selected_image), caption=image_source_label, use_container_width=True)
+        if image_error is not None:
+            st.error(image_error)
+        elif selected_image is not None and input_mode != "Sample Dishes (9)":
+            st.image(selected_image, caption=image_source_label, use_container_width=True)
 
     with col_output:
         st.subheader("2. Prediction Results")
-        if selected_image is None:
+        if image_error is not None:
+            st.error("Classification aborted because the input file is invalid or unusable.")
+        elif selected_image is None:
             st.info("Upload an image, capture a photo, or switch to **Sample Dishes (9)** to run live classification.")
         else:
             if input_mode == "Sample Dishes (9)":
                 st.image(selected_image, caption=image_source_label, width=300)
 
-            preds_df, infer_ms, total_ms = predict_image(selected_image, model, transform, classes)
+            try:
+                preds_df, infer_ms, total_ms, norm_entropy = predict_image(
+                    selected_image, model, transform, classes
+                )
+            except Exception as exc:
+                st.error("Prediction failed. Please try a different image.")
+                st.exception(exc)
+                st.stop()
+
+            status, status_msg = assess_prediction_relevance(preds_df, norm_entropy)
             top1 = preds_df.iloc[0]
 
-            st.markdown(
-                f"""
-                <div class="prediction-card">
-                    <p class="prediction-label">Top-1 Predicted Dish</p>
-                    <p class="prediction-title">{top1['Dish']}</p>
-                    <p style="margin:0;color:#475569;font-size:0.92rem;">
-                        {DISH_DESCRIPTIONS.get(top1['Class'], '')}
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Confidence", f"{top1['Confidence (%)']:.2f}%")
-            m2.metric("Inference Time", f"{infer_ms:.1f} ms")
-            m3.metric("Total Pipeline", f"{total_ms:.1f} ms")
-
-            if top1["Confidence (%)"] < 50.0:
-                st.warning(
-                    "Low confidence (<50%): this image may not be one of the 9 Malaysian local dishes, "
-                    "or it may contain multiple overlapping dishes / unclear framing."
+            if status == "reject":
+                st.error(status_msg)
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Max Confidence", f"{top1['Confidence (%)']:.2f}%")
+                m2.metric("Inference Time", f"{infer_ms:.1f} ms")
+                m3.metric("Total Pipeline", f"{total_ms:.1f} ms")
+                st.markdown(
+                    "**Supported dishes:** " + ", ".join(format_dish(c) for c in classes)
+                )
+                with st.expander("View raw probability scores (for inspection)"):
+                    render_top3_chart(preds_df.head(3))
+                    display_df = preds_df[["Dish", "Confidence (%)"]].copy()
+                    display_df["Confidence (%)"] = display_df["Confidence (%)"].map(lambda x: f"{x:.2f}%")
+                    st.dataframe(display_df, hide_index=True, use_container_width=True)
+            else:
+                st.markdown(
+                    f"""
+                    <div class="prediction-card">
+                        <p class="prediction-label">Top-1 Predicted Dish</p>
+                        <p class="prediction-title">{top1['Dish']}</p>
+                        <p style="margin:0;color:#475569;font-size:0.92rem;">
+                            {DISH_DESCRIPTIONS.get(top1['Class'], '')}
+                        </p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
                 )
 
-            render_top3_chart(preds_df.head(3))
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Confidence", f"{top1['Confidence (%)']:.2f}%")
+                m2.metric("Inference Time", f"{infer_ms:.1f} ms")
+                m3.metric("Total Pipeline", f"{total_ms:.1f} ms")
 
-            with st.expander("View all 9 class probabilities"):
-                display_df = preds_df[["Dish", "Confidence (%)"]].copy()
-                display_df["Confidence (%)"] = display_df["Confidence (%)"].map(lambda x: f"{x:.2f}%")
-                st.dataframe(display_df, hide_index=True, use_container_width=True)
+                if status == "warn":
+                    st.warning(status_msg)
+
+                render_top3_chart(preds_df.head(3))
+
+                with st.expander("View all 9 class probabilities"):
+                    display_df = preds_df[["Dish", "Confidence (%)"]].copy()
+                    display_df["Confidence (%)"] = display_df["Confidence (%)"].map(lambda x: f"{x:.2f}%")
+                    st.dataframe(display_df, hide_index=True, use_container_width=True)
 
 # ------------------------------------------------------------------------------
 # TAB 2 — Model Info & Benchmark
